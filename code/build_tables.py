@@ -1,0 +1,53 @@
+import json,csv,sys
+import os
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','results','')
+r=json.load(open(R+'case.json'));S=r['sens']
+def md(h,rows,al=None):
+    al=al or ['l']+['r']*(len(h)-1)
+    return '| '+' | '.join(h)+' |\n|'+'|'.join({'l':':--','r':'--:','c':':-:'}[a] for a in al)+'|\n'+'\n'.join('| '+' | '.join(map(str,x))+' |' for x in rows)+'\n'
+T={}
+import statistics as st
+import math
+def pct(a,q):
+    a=sorted(a);k=(len(a)-1)*q;f=math.floor(k);c=min(f+1,len(a)-1);return a[f]+(a[c]-a[f])*(k-f)
+prod={'CVE-2020-1472':'Zerologon','CVE-2021-21985':'vCenter vSAN','CVE-2023-34362':'MOVEit','CVE-2017-0144':'EternalBlue','CVE-2021-44228':'Log4Shell','CVE-2024-3400':'PAN-OS GlobalProtect','CVE-2019-19781':'Citrix ADC','CVE-2023-4966':'Citrix Bleed','CVE-2024-6387':'regreSSHion','CVE-2019-0708':'BlueKeep','CVE-2017-5638':'Struts2','CVE-2022-22965':'Spring4Shell'}
+T['rank']=md(['Rank','CVE','Product','CVSS','KEV','EPSS',r'$\rho$','$d$','Paths',r'$\Delta R$','APC (%)','Cost (₹ M)'],
+ [[i+1,x['cve'],prod[x['cve']],x['cvss'],'Y' if x['kev'] else '**N**',f"{x['epss']:.3f}",f"{x['score']:.3f}",x['depth'],x['paths'],f"**{x['dR']:.4f}**",f"{100*x['dR']/r['R']:.1f}",f"{x['cost']/1e6:.2f}"] for i,x in enumerate(r['rank'][:12])],['r','l','l']+['r']*9)
+M=r['metrics']
+order=[('Optimum','Optimum (exhaustive)'),('Checkmate (greedy)','**Checkmate (greedy)**'),('GA on Checkmate objective','GA on Checkmate objective'),('Checkmate (static)','Checkmate (static)'),('GA on BAG (Poolsappasit-style)','GA hardening, control- and threat-blind BAG'),('BAG greedy, control- and threat-blind','Greedy, control- and threat-blind BAG'),('Max-likelihood route','Max-likelihood route'),('Betweenness','Betweenness (choke points)'),('Min-cut','Min-cut'),('AssetRank','AssetRank'),('Path count','Path count'),('CVSS','CVSS'),('CVSS, reachable only','CVSS, reachable only'),('CVSS+KEV','CVSS + KEV'),('EPSS','EPSS'),('EPSS, reachable only','EPSS, reachable only'),('CVSS+KEV+EPSS','CVSS + KEV + EPSS')]
+T['rr']=md(['Strategy']+[f'K={k}' for k in range(1,9)],[[l]+[f'{x[0]:.1f}' for x in M[k]] for k,l in order])
+T['indep']=md(['Strategy','Max-route','Campaign, 12','Campaign, 40','Shared exploit','Permissive rules'],[[l]+[f'{M[k][4][i]:.0f}' for i in(1,2,3,4,5)] for k,l in order if k not in('CVSS, reachable only','EPSS, reachable only','Optimum','GA on Checkmate objective','CVSS+KEV')])
+T['abl']=md(['Order chosen by','K=1','K=2','K=3','K=5','K=8'],[[l]+[f"{r['ablation'][k]['rr'][i-1]:.1f}" for i in(1,2,3,5,8)] for k,l in [('Full model','**Full model**'),('No control model','No control model'),('No threat term (ease only)','No threat term'),('No criticality weights','No criticality weights'),('No re-evaluation (static)','No re-evaluation (static)'),('Proximity premium (psi=0.25) as multiplier',r'Proximity as a 25% multiplier'),('No proximity tie-break','No proximity tie-break'),('Reachability only (path count)','Reachability only (path count)')]])
+T['bud']=md(['Budget (₹ M)','Optimum','Checkmate','Max-likelihood route','Path count','CVSS','CVSS + KEV','EPSS','Triplet'],[[f'{int(b)/1e6:.0f}']+[f'{a[k]:.1f}' for k in('optimum','checkmate','maxroute','pathcount','CVSS','CVSS+KEV','EPSS','CVSS+KEV+EPSS')] for b,a in r['budget'].items()],['r']*9)
+fam=[('reassign','Reference topology, CVEs reassigned'),('tieredA','Random tiered, study CVEs'),('tieredB','Random tiered, NVD/KEV sample'),('toyctf','CyberBattleSim toy CTF')];G={f:json.load(open(R+f'gen_{f}.json')) for f,_ in fam}
+def cell(f,k,i=1):
+    g=[x['rr']['Checkmate (greedy)'][i]-x['rr'][k][i] for x in G[f]['rows']];n=len(g)
+    z1=lambda v:round(v,1)+0.0
+    return f"{z1(pct(g,.5)):.1f} [{z1(pct(g,.25)):.1f}, {z1(pct(g,.75)):.1f}]; {100*sum(z<-.5 for z in g)/n:.0f}%"
+ks=[('CVSS','CVSS'),('CVSS, reachable only','CVSS, reachable only'),('EPSS','EPSS'),('CVSS+KEV+EPSS','CVSS + KEV + EPSS'),('Path count','Path count'),('Betweenness','Betweenness'),('Min-cut','Min-cut'),('AssetRank','AssetRank'),('BAG greedy, control- and threat-blind','Control- and threat-blind BAG'),('No control model','No control model'),('No threat term','No threat term'),('Max-likelihood route','Max-likelihood route'),('Checkmate (static)','Checkmate (static)')]
+T['gen']=md(['Strategy']+[f"{l} (K={G[f]['K'][1]}, n={len(G[f]['rows'])})" for f,l in fam],[[l.replace('|','')]+[cell(f,k) for f,_ in fam] for k,l in ks],['l']*5)
+T['gensum']=md(['Family','n','Excluded','States, median [range]','Transitions','CVEs','Checkmate $RR$, median','Share of exact best triple matched'],
+ [[l,len(d['rows']),d['skip'],f"{pct([x['states'] for x in d['rows']],.5):.0f} [{min(x['states'] for x in d['rows'])}, {max(x['states'] for x in d['rows'])}]",f"{pct([x['trans'] for x in d['rows']],.5):.0f}",f"{pct([x['cves'] for x in d['rows']],.5):.0f}",' / '.join(f"{pct([x['rr']['Checkmate (greedy)'][i] for x in d['rows']],.5):.1f}" for i in range(3))+' (K='+'/'.join(map(str,d['K']))+')',
+  (lambda o:f"{100*sum(z<.5 for z in o)/len(o):.0f}% of {len(o)}")([x['opt3']-x['rr']['Checkmate (greedy)'][d['K'].index(3)] for x in d['rows'] if 'opt3' in x])] for (f,l) in fam for d in [G[f]]],['l']+['r']*7)
+T['map']=md(['Variant',r'$R_{\text{ent}}$',r'Kendall $\tau$','Top-8 Jaccard','Nominal order','Re-run order','CVSS','Triplet'],[[l,f"{a['R']:.3f}",f"{a['tau']:.2f}",f"{a['jac']:.2f}",f"{a['rr_nominal']:.1f}",f"{a['rr_own']:.1f}",f"{a['rr_cvss']:.1f}",f"{a['rr_trip']:.1f}"] for k,l in [('Conditional ease x tau (used)',r'$\rho=\hat{a}\tau$ (used)'),('Full CVSS exploitability x tau (AV and PR kept)',r'$\rho=\widehat{E}\tau$ (AV and PR weights kept)'),('tau only',r'$\rho=\tau$ only'),('CVSS exploitability only',r'$\rho=\widehat{E}$ only'),('Fully dependent controls (max)','Fully dependent controls'),('No interruption (q=0)','No interruption, $q=0$'),('Certain interruption (q=1)','Certain interruption, $q=1$')] for a in [r['mapping'][k]]])
+T['sens']=md(['Strategy','K=3','K=5','K=8','Checkmate higher, K=5 (% of draws)'],[[l]+[f"{S['rr'][k+f'|{z}'][1]:.1f} [{S['rr'][k+f'|{z}'][0]:.1f}, {S['rr'][k+f'|{z}'][2]:.1f}]" for z in(3,5,8)]+['–' if 'Checkmate (n' in k or 're-run' in k else f"{100*S['win'][k+'|5']:.1f}"] for k,l in [('Checkmate (nominal order)','**Checkmate, nominal order**'),('Checkmate (re-run)','Checkmate, re-run per draw'),('Checkmate (static)','Checkmate (static)'),('Max-likelihood route','Max-likelihood route'),('AssetRank','AssetRank'),('Betweenness','Betweenness'),('Min-cut','Min-cut'),('Path count','Path count'),('CVSS','CVSS'),('CVSS+KEV','CVSS + KEV'),('EPSS','EPSS'),('CVSS+KEV+EPSS','CVSS + KEV + EPSS')]])
+T['epss']=md(['EPSS snapshot','Model',r'$R_{\text{ent}}$',r'Kendall $\tau$','Top-8 Jaccard','Nominal order','Re-run order','EPSS-only'],[[d,'v4' if d<'2026-06' else 'v5',f"{a['R']:.3f}",f"{a['tau']:.2f}",f"{a['jac']:.2f}",f"{a['rr_nominal']:.1f}",f"{a['rr_own']:.1f}",f"{a['rr_epss']:.1f}"] for d,a in r['epss'].items()],['l','l']+['r']*6)
+sc=json.load(open(R+'scale.json'));K=[]
+for x in sc:
+    if (x['hosts'],x['width']) not in K: K.append((x['hosts'],x['width']))
+def g1(v): e=f'{v:.1e}'.split('e');return f'{v:,.0f}' if v<1e5 else f'{v:,.0f}'
+T['scale']=md(['Hosts','Layer width','Transitions','Paths','Frontier (bits)','Exact (ms), median [max]','Sampling (ms)','Sampling error (%)'],[[h,w,f"{st.median(x['trans'] for x in q):.0f}",g1(st.median(x['paths'] for x in q)),f"{st.median(x['frontier'] for x in q):.1f}",f"{st.median(x['exact_ms'] for x in q):.2f} [{max(x['exact_ms'] for x in q):.2f}]",f"{st.median(x['mc_ms'] for x in q):.2f}",f"{100*st.median(abs(x['mc']-x['R'])/x['R'] for x in q):.2f}"] for h,w in K for q in [[x for x in sc if (x['hosts'],x['width'])==(h,w)]]],['r']*8)
+v=r['v1'];CW={'cust-pii':8,'cbs-db':10,'pay-sw':9,'rpt-dw':5}
+T['noisy']=md(['Crown jewel','Noisy-OR $p(c)$','Exact $p(c)$','Ratio'],[[f'`{j}`',f"{v['p_noisy'][j]:.4f}",f"{v['p_exact'][j]:.4f}",f"{v['p_noisy'][j]/v['p_exact'][j]:.2f}"] for j in CW]+[[r'$R_{\text{ent}}$',f"{v['R_noisy']:.4f}",f"{v['R_exact']:.4f}",f"{v['R_noisy']/v['R_exact']:.2f}"]])
+T['noisyrr']=md(['Order, scored by']+[f'K={k}' for k in range(1,9)],[['Noisy-OR order, noisy-OR']+[f'{x:.1f}' for x in v['rr_noisy']],['Noisy-OR order, exact']+[f'{x:.1f}' for x in v['rr_noisyorder_exact']],['Exact order, exact']+[f'{x:.1f}' for x in v['rr_exact']],['CVSS, noisy-OR']+[f'{x:.1f}' for x in v['sev_CVSS'][0]],['CVSS, exact']+[f'{x:.1f}' for x in v['sev_CVSS'][1]]])
+T['depth']=md(['Depth bound $d$']+list(v['depth']),[['Paths']+[f"{x[1]:,}" for x in v['depth'].values()],['Noisy-OR $R_{\\text{ent}}$']+[f"{x[0]:.3f}" for x in v['depth'].values()]])
+T['base']=md(['Crown jewel','$CW$','$p(c)$','Contribution','Share (%)'],[[f'`{j}`',CW[j],f"{r['p'][j]:.4f}",f"{CW[j]*r['p'][j]:.4f}",f"{100*CW[j]*r['p'][j]/r['R']:.1f}"] for j in CW])
+nice={'domcred':'domain cred.','jump:user':'jump (user)','jump':'jump (priv.)','internet':'Internet'}
+def nn(s): return ' AND '.join(nice.get(x,x) for x in s.split(' AND '))
+T['A']=md(['#','Precondition','Postcondition','Enabled by','Class','Deployed controls',r'$\rho$',r'$P_e$',r'$D_e$',r'$\rho_{\text{eff}}$'],[[i+1,nn(x['precondition_states']),nn(x['postcondition_state']),x['cve'].replace('CVE-','') ,x['class'].replace('_',' '),x['deployed_controls'].replace('_','-').replace(' ',', ') or 'none',f"{float(x['score']):.3f}",f"{float(x['prevention']):.3f}",f"{float(x['detection']):.3f}",f"{float(x['effective_score']):.3f}"] for i,x in enumerate(csv.DictReader(open(R+'S1_transitions.csv')))],['r','l','l','l','l','l']+['r']*4)
+T['B']=md(['Host','$n_h$','$H_p$','$n_c$','$H_t$','$T_d$','$r_b$ (₹/h)','$p_{rb}$','Total (₹ M)','CVEs'],[[f"`{x['host']}`",x['instances'],x['patch_h'],x['test_cycles'],x['test_h'],x['downtime_h'],f"{int(x['business_rate_inr_h']):,}",x['rollback_prob'],f"{int(x['total_inr'])/1e6:.2f}",x['cves'].replace('CVE-','').replace(' ',', ')] for x in csv.DictReader(open(R+'S2_cost_inputs.csv'))],['l']+['r']*8+['l'])
+ki=[('Checkmate (greedy)','**Checkmate (greedy)**'),('Max-likelihood route','Max-likelihood route'),('BAG greedy, control- and threat-blind','Control- and threat-blind BAG'),('Min-cut','Min-cut'),('Betweenness','Betweenness'),('Path count','Path count'),('CVSS','CVSS'),('EPSS','EPSS'),('CVSS+KEV+EPSS','CVSS + KEV + EPSS')]
+med=lambda f,m,k:f"{pct([x[m][k] for x in G[f]['rows'] if x[m].get(k) is not None and x[m][k]==x[m][k]],.5):.0f}"
+T['genind']=md(['Strategy']+[f'{a}: {b}' for a in('Campaign','Redrawn') for b in('reassigned','tiered, study','tiered, sampled','toy CTF')],[[l]+[med(f,m,k) for m in('camp','mis') for f,_ in fam] for k,l in ki])
+if __name__=='__main__':
+    for k in T: print('##',k);print(T[k][:3500])

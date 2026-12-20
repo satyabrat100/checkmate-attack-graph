@@ -1,0 +1,61 @@
+precondition_states,postcondition_state,cve,class,deployed_controls,score,prevention,detection,effective_score
+internet,vpn-gw,CVE-2023-4966,remote_access,FW IDM MFA,1.0,0.916,0.378,0.0681
+internet,vpn-gw,CVE-2019-19781,remote_access,FW IDM MFA,1.0,0.916,0.378,0.0681
+internet,pan-gp,CVE-2024-3400,remote_access,FW IPS MFA,1.0,0.916,0.0,0.084
+internet,web,CVE-2017-5638,web_request,FW IPS WAF,1.0,0.9274,0.0,0.0726
+internet,web,CVE-2022-22965,web_request,FW IPS WAF,0.9964,0.9274,0.0,0.0724
+internet,mft,CVE-2023-34362,web_request,FW WAF,0.9993,0.8658,0.0,0.1342
+internet,mail,CVE-2021-26855,web_request,FW IPS WAF,1.0,0.9274,0.0,0.0726
+internet,lb,CVE-2022-1388,network_service,FW IPS,0.9996,0.8522,0.0,0.1478
+internet,bastion,CVE-2019-0708,remote_access,FW,1.0,0.7268,0.0,0.2732
+vpn-gw,jump:user,trust,remote_access,,0.35,0.0,0.0,0.35
+vpn-gw,dc,CVE-2020-1472,identity,IDM,0.9951,0.0,0.378,0.807
+vpn-gw AND domcred,dc,CVE-2021-42287,identity,IDM,0.95,0.0,0.378,0.7704
+pan-gp,jump:user,trust,remote_access,,0.35,0.0,0.0,0.35
+pan-gp,jboss,CVE-2021-44228,code_exec,EDR_D HARD,1.0,0.357,0.4913,0.485
+pan-gp,jboss,CVE-2024-6387,code_exec,EDR_D HARD,0.5686,0.357,0.4913,0.2758
+lb,web,CVE-2017-5638,web_request,IPS WAF,1.0,0.7342,0.0,0.2658
+lb,web,CVE-2022-22965,web_request,IPS WAF,0.9964,0.7342,0.0,0.2648
+lb,api-gw,CVE-2024-6387,web_request,WAF,0.5686,0.5087,0.0,0.2793
+bastion,jump:user,trust,remote_access,,0.35,0.0,0.0,0.35
+web,jboss,CVE-2021-44228,code_exec,EDR_D EDR_P HARD,1.0,0.6521,0.4913,0.2624
+web,jboss,CVE-2024-6387,code_exec,EDR_D EDR_P HARD,0.5686,0.6521,0.4913,0.1492
+web,api-gw,CVE-2024-6387,web_request,IPS WAF,0.5686,0.7342,0.0,0.1511
+mft AND domcred,file,CVE-2017-0144,network_service,FW SEG,0.9923,0.8522,0.0,0.1467
+mft,cust-pii,trust,data_access,DLP SEG,0.35,0.459,0.2218,0.1683
+mail,dc,CVE-2020-1472,identity,IDM PAM,0.9951,0.459,0.378,0.4366
+mail AND domcred,dc,CVE-2021-42287,identity,IDM PAM,0.95,0.459,0.378,0.4168
+jboss,weblogic,CVE-2020-14882,network_service,IPS SEG,1.0,0.7073,0.0,0.2927
+jboss,weblogic,CVE-2023-21839,network_service,IPS SEG,0.999,0.7073,0.0,0.2924
+jboss,weblogic,CVE-2020-2555,network_service,IPS SEG,0.9712,0.7073,0.0,0.2842
+jboss,conf,CVE-2023-22515,web_request,WAF,0.9916,0.5087,0.0,0.4871
+jboss,conf,CVE-2021-26084,web_request,WAF,1.0,0.5087,0.0,0.4913
+jboss,conf,CVE-2022-42889,web_request,WAF,0.9993,0.5087,0.0,0.4909
+jboss,dc,CVE-2020-1472,identity,IDM PAM,0.9951,0.459,0.378,0.4366
+jboss AND domcred,dc,CVE-2021-42287,identity,IDM PAM,0.95,0.459,0.378,0.4168
+api-gw,weblogic,CVE-2020-14882,network_service,FW SEG,1.0,0.8522,0.0,0.1478
+api-gw,weblogic,CVE-2023-21839,network_service,FW SEG,0.999,0.8522,0.0,0.1477
+api-gw,weblogic,CVE-2020-2555,network_service,FW SEG,0.9712,0.8522,0.0,0.1436
+conf,jump:user,trust,remote_access,,0.35,0.0,0.0,0.35
+conf,dc,CVE-2020-1472,identity,IDM,0.9951,0.0,0.378,0.807
+conf AND domcred,dc,CVE-2021-42287,identity,IDM,0.95,0.0,0.378,0.7704
+weblogic,rpt-dw,trust,data_access,DBF SEG,0.35,0.6521,0.0,0.1218
+dc,adcs,CVE-2022-26923,identity,CERT IDM,0.9,0.252,0.378,0.546
+dc,print,CVE-2021-34527,network_service,SEG,0.9979,0.459,0.0,0.5399
+dc,file,CVE-2017-0144,network_service,SEG,0.9923,0.459,0.0,0.5368
+dc,vcenter,CVE-2021-21985,hypervisor,HARD SEG,1.0,0.6521,0.0,0.3479
+dc,jump,trust,admin_pivot,MFA PAM,0.35,0.8337,0.0,0.0582
+adcs,jump,trust,admin_pivot,MFA PAM SEG,0.35,0.91,0.0,0.0315
+vcenter,cbs-db,trust,hypervisor,HARD SEG,0.35,0.6521,0.0,0.1218
+vcenter,pay-sw,trust,hypervisor,HARD SEG,0.35,0.6521,0.0,0.1218
+jump,cbs-db,trust,admin_pivot,MFA PAM SEG,0.35,0.91,0.0,0.0315
+jump,pay-sw,trust,admin_pivot,MFA PAM SEG,0.35,0.91,0.0,0.0315
+jump,cust-pii,trust,admin_pivot,PAM SEG,0.35,0.7073,0.0,0.1024
+file,cust-pii,trust,data_access,DLP SEG,0.35,0.459,0.2218,0.1683
+jump:user,jump,CVE-2023-21768,priv_esc,EDR_D EDR_P HARD,0.6542,0.6521,0.4913,0.1717
+jump:user,jump,CVE-2024-1086,priv_esc,EDR_D EDR_P HARD,0.95,0.6521,0.4913,0.2493
+jump:user,jump,CVE-2023-4911,priv_esc,EDR_D EDR_P HARD,0.9,0.6521,0.4913,0.2362
+vpn-gw,domcred,trust,identity,IDM,0.35,0.0,0.378,0.2838
+mail,domcred,trust,identity,IDM,0.35,0.0,0.378,0.2838
+conf,domcred,trust,identity,IDM,0.35,0.0,0.378,0.2838
+jump:user,domcred,trust,identity,IDM,0.35,0.0,0.378,0.2838
