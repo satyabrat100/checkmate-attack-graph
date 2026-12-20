@@ -59,7 +59,7 @@ def greedy_tie(K,tol=TOL):
 def greedy_prem(K,psi=.25,mu=.5):
     S=[]
     while len(S)<K:
-        b=g.R(S);S.append(max((c for c in g.labels if c not in S),key=lambda c:((b-g.R(S+[c]))*(1+psi*math.exp(-mu*(dep[c]-1))),c)))
+        b=g.R(S);S.append(min((c for c in g.labels if c not in S),key=lambda c:(-round((b-g.R(S+[c]))*(1+psi*math.exp(-mu*(dep[c]-1))),14),c)))
     return S
 G0=g.greedy(KM);CK=greedy_tie(KM)
 nc_=len(g.labels);best=np.zeros(KM);arg=np.zeros(KM,np.uint64);cand=np.arange(nc_,dtype=np.int32)

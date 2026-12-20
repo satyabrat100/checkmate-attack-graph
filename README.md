@@ -13,6 +13,7 @@ Linux, gcc, Python 3.11+ with numpy, scipy, networkx and matplotlib.
     for f in "toyctf 300" "reassign 500" "tieredA 400" "tieredB 400"; do
       set -- $f; python run_general.py $1 0 $2 ../results/gen_$1.json   # about 20 min in total
     done
+    python run_extra.py     # proximity multiplier; noisy-OR on the privilege-state graph
     python run_scale.py
     python figures.py
     python build_tables.py                                          # prints the tables
@@ -31,6 +32,7 @@ Linux, gcc, Python 3.11+ with numpy, scipy, networkx and matplotlib.
 - EPSS: ARPSyndicate/cve-scores commit 2ca1b4bb05b70d2a386041d1ba4fad7bd24e54c9 (25 August 2026); other dates in `epss_snapshots.json`
 - CVSS: fkie-cad/nvd-json-data-feeds, retrieved December 2026
 - CyberBattleSim: commit aebf185ab0a7515f983ee696cb7b71d3fdcd107f
+- `fetch_cves.py` downloads the CVSS records again and writes `data/cve_data_new.json` for comparison
 - `fetch_pool.py` redraws `cve_pool.json`; it needs the full EPSS file of that commit saved as `data/epss_20260828_full.csv`
 
-Seeds are fixed in the scripts. Only the timing figures vary between machines.
+Seeds are fixed in the scripts, and results do not depend on Python's hash seed. Only the timing figures vary between machines.

@@ -49,5 +49,10 @@ T['B']=md(['Host','$n_h$','$H_p$','$n_c$','$H_t$','$T_d$','$r_b$ (₹/h)','$p_{r
 ki=[('Checkmate (greedy)','**Checkmate (greedy)**'),('Max-likelihood route','Max-likelihood route'),('BAG greedy, control- and threat-blind','Control- and threat-blind BAG'),('Min-cut','Min-cut'),('Betweenness','Betweenness'),('Path count','Path count'),('CVSS','CVSS'),('EPSS','EPSS'),('CVSS+KEV+EPSS','CVSS + KEV + EPSS')]
 med=lambda f,m,k:f"{pct([x[m][k] for x in G[f]['rows'] if x[m].get(k) is not None and x[m][k]==x[m][k]],.5):.0f}"
 T['genind']=md(['Strategy']+[f'{a}: {b}' for a in('Campaign','Redrawn') for b in('reassigned','tiered, study','tiered, sampled','toy CTF')],[[l]+[med(f,m,k) for m in('camp','mis') for f,_ in fam] for k,l in ki])
+X=json.load(open(R+'extra.json'));q=X['reassigned'];nf=X['noisy_full']
+XV=dict(share=f"{100*q['share_unchanged']:.0f}",med=f"{q['jaccard_median']:.2f}",mean=f"{q['jaccard_mean']:.2f}",p5=f"{q['jaccard_p5']:.2f}",lo=f"{q['rr_change'][0]:+.1f}".replace('-','−'),hi=f"{q['rr_change'][2]:+.1f}")
+T['bridge']=md(['Graph','Paths','Noisy-OR '+r'$R_{\text{ent}}$','Exact '+r'$R_{\text{ent}}$','Ratio',r'Kendall $\tau$','$RR@3$ noisy / exact','$RR@8$ noisy / exact'],
+ [['Host-level',f"{v['paths']:,}",f"{v['R_noisy']:.3f}",f"{v['R_exact']:.3f}",f"{v['R_noisy']/v['R_exact']:.2f}",f"{v['tau_rank']:.2f}",f"{v['rr_noisy'][2]:.1f} / {v['rr_noisyorder_exact'][2]:.1f}",f"{v['rr_noisy'][7]:.1f} / {v['rr_noisyorder_exact'][7]:.1f}"],
+  ['Privilege-state, credential held',f"{nf['paths']:,}",f"{nf['R_noisy']:.3f}",f"{nf['R_exact']:.3f}",f"{nf['ratio']:.2f}",f"{nf['tau']:.2f}",f"{nf['rr_noisy'][1]:.1f} / {nf['rr_noisy_exact'][1]:.1f}",f"{nf['rr_noisy'][3]:.1f} / {nf['rr_noisy_exact'][3]:.1f}"]])
 if __name__=='__main__':
     for k in T: print('##',k);print(T[k][:3500])

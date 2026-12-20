@@ -157,7 +157,7 @@ def build(edges,host_cves,deployed,domain_joined,jewels,cves,override=None,domai
             if a in domain_admin: T.append(Trans((a,),b,None,'admin_pivot',dep,a))
             else:
                 T.append(Trans((a,),b+':user',None,'remote_access',frozenset(),a));U.add(b);lc.setdefault(b,set()).update(dep)
-    for b in U:
+    for b in sorted(U):
         for c in lpe[b]: T.append(Trans((b+':user',),b,c,'priv_esc',frozenset(lc[b]),b))
     for h in domain_joined:
         T.append(Trans((h+':user' if h in U else h,),'domcred',None,'identity',frozenset({'IDM'}),h))
